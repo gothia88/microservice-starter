@@ -1,0 +1,27 @@
+@base = http://localhost:8080
+
+### Create a product
+POST {{base}}/api/v1/products
+Content-Type: application/json
+
+{
+  "sku": "SKU-1001",
+  "name": "Wireless Mouse",
+  "description": "Ergonomic wireless mouse",
+  "price": 24.99,
+  "currency": 0,
+  "stock": 120
+}
+
+### List products (paged + search)
+GET {{base}}/api/v1/products?search=mouse&page=1&pageSize=10
+
+### Get product by id (cached)
+GET {{base}}/api/v1/products/00000000-0000-0000-0000-000000000000
+
+### Delete a product (requires Authorization header)
+DELETE {{base}}/api/v1/products/00000000-0000-0000-0000-000000000000
+Authorization: Bearer <token>
+
+### Health check
+GET {{base}}/health

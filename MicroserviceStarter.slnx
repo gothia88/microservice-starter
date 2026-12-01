@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="src/SharedKernel/SharedKernel.csproj" />
+  <Project Path="src/Domain/Domain.csproj" />
+  <Project Path="src/Application/Application.csproj" />
+  <Project Path="src/Infrastructure/Infrastructure.csproj" />
+  <Project Path="src/Api/Api.csproj" />
+  <Project Path="tests/MicroserviceStarter.ArchitectureTests/MicroserviceStarter.ArchitectureTests.csproj" />
+  <Project Path="tests/MicroserviceStarter.Application.UnitTests/MicroserviceStarter.Application.UnitTests.csproj" />
+  <Project Path="tests/MicroserviceStarter.IntegrationTests/MicroserviceStarter.IntegrationTests.csproj" />
+</Solution>

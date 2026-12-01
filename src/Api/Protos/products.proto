@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+option csharp_namespace = "MicroserviceStarter.Api.Grpc";
+
+package products;
+
+service ProductService {
+  rpc GetProduct (GetProductRequest) returns (GetProductReply);
+}
+
+message GetProductRequest {
+  string id = 1;
+}
+
+message GetProductReply {
+  string id = 1;
+  string sku = 2;
+  string name = 3;
+  double price = 4;
+  int32 stock = 5;
+}

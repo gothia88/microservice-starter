@@ -1,0 +1,125 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector:
+    app: api
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/yourorg/microservice-starter:latest   # replace with your image
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: starter-config
+                  key: ASPNETCORE_ENVIRONMENT
+            - name: ASPNETCORE_HTTP_PORTS
+              valueFrom:
+                configMapKeyRef:
+                  name: starter-config
+                  key: ASPNETCORE_HTTP_PORTS
+            - name: ConnectionStrings__Database
+              valueFrom:
+                secretKeyRef:
+                  name: starter-secret
+                  key: ConnectionStrings__Database
+            - name: ConnectionStrings__Redis
+              valueFrom:
+                secretKeyRef:
+                  name: starter-secret
+                  key: ConnectionStrings__Redis
+            - name: Messaging__Host
+              valueFrom:
+                configMapKeyRef:
+                  name: starter-config
+                  key: Messaging__Host
+            - name: Messaging__VirtualHost
+              valueFrom:
+                configMapKeyRef:
+                  name: starter-config
+                  key: Messaging__VirtualHost
+            - name: Messaging__Username
+              valueFrom:
+                secretKeyRef:
+                  name: starter-secret
+                  key: Messaging__Username
+            - name: Messaging__Password
+              valueFrom:
+                secretKeyRef:
+                  name: starter-secret
+                  key: Messaging__Password
+            - name: Jwt__Secret
+              valueFrom:
+                secretKeyRef:
+                  name: starter-secret
+                  key: Jwt__Secret
+            - name: Jwt__Issuer
+              valueFrom:
+                configMapKeyRef:
+                  name: starter-config
+                  key: Jwt__Issuer
+            - name: Jwt__Audience
+              valueFrom:
+                configMapKeyRef:
+                  name: starter-config
+                  key: Jwt__Audience
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
